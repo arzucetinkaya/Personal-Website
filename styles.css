@@ -1158,34 +1158,6 @@ a.gallery-item__title {
   gap: 40px;
 }
 
-.design-approach__image--mindmap {
-  aspect-ratio: 4096 / 3224;
-}
-
-.design-approach__image--sketch {
-  aspect-ratio: 4096 / 2841;
-}
-
-.design-approach__image--mechanics {
-  aspect-ratio: 4096 / 2950;
-}
-
-.design-approach__image--art-1 {
-  aspect-ratio: 4096 / 2052;
-}
-
-.design-approach__image--art-2 {
-  aspect-ratio: 4096 / 1639;
-}
-
-.design-approach__image--art-3 {
-  aspect-ratio: 4096 / 1780;
-}
-
-.design-approach__image--boba-screen {
-  aspect-ratio: 2368 / 1668;
-}
-
 .design-approach__image--game-screen {
   aspect-ratio: 1920 / 1080;
 }
