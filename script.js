@@ -18,6 +18,286 @@ function initNavToggle() {
   });
 }
 
+// ===== Project list dropdown (side menu) =====
+function initProjectDropdown() {
+  const toggle = document.querySelector('.nav-sub-toggle');
+  if (!toggle) return;
+
+  toggle.addEventListener('click', () => {
+    const isExpanded = toggle.closest('.nav-link').classList.toggle('is-expanded');
+    toggle.setAttribute('aria-expanded', String(isExpanded));
+  });
+}
+
+// ===== Background grid, revealed around the cursor =====
+function initGrid() {
+  // portfolio.html shares this script but has its own look
+  if (!document.getElementById('site-header')) return;
+  // The welcome screen adds a trail and click ripples
+  const intro = document.querySelector('.intro');
+
+  const canvas = document.createElement('canvas');
+  canvas.className = 'cursor-grid';
+  canvas.setAttribute('aria-hidden', 'true');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  document.body.append(canvas);
+
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CELL = 64;
+  const cells = new Map(); // "column,row" -> brightness from 0 to 1
+  const pointer = { x: -9999, y: -9999 };
+  let ripples = [];
+  let width = 0;
+  let height = 0;
+  let frame = null;
+
+  function resize() {
+    // Measure the canvas itself: window.innerWidth includes the scrollbar,
+    // which would stretch the drawing out of line with the page grid
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    schedule();
+  }
+
+  function light(column, row, amount) {
+    const key = `${column},${row}`;
+    cells.set(key, Math.max(cells.get(key) || 0, amount));
+  }
+
+  function draw(time) {
+    frame = null;
+    ctx.clearRect(0, 0, width, height);
+    const scroll = window.scrollY;
+
+    // Click ripples: a ring of cells travelling outwards
+    ripples = ripples.filter((ripple) => {
+      const reach = (time - ripple.start) / 55;
+      if (reach > 14) return false;
+      const span = Math.ceil(reach) + 1;
+      for (let dc = -span; dc <= span; dc += 1) {
+        for (let dr = -span; dr <= span; dr += 1) {
+          if (Math.abs(Math.hypot(dc, dr) - reach) < 0.55) {
+            light(ripple.column + dc, ripple.row + dr, 0.9 * (1 - reach / 14));
+          }
+        }
+      }
+      return true;
+    });
+
+    // Grid lines around the cursor
+    if (pointer.x > -9999) {
+      const lines = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 230);
+      lines.addColorStop(0, 'rgba(255, 255, 255, 0.09)');
+      lines.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = lines;
+      for (let x = Math.floor((pointer.x - 230) / CELL) * CELL; x <= pointer.x + 230; x += CELL) {
+        ctx.fillRect(x, pointer.y - 230, 1, 460);
+      }
+      const firstRow = Math.floor((pointer.y + scroll - 230) / CELL) * CELL;
+      for (let y = firstRow; y <= pointer.y + scroll + 230; y += CELL) {
+        ctx.fillRect(pointer.x - 230, y - scroll, 460, 1);
+      }
+    }
+
+    // Lit cells fade away, leaving a trail
+    cells.forEach((amount, key) => {
+      const [column, row] = key.split(',').map(Number);
+      const x = column * CELL;
+      const y = row * CELL - scroll;
+      ctx.fillStyle = `rgba(226, 83, 43, ${amount * 0.08})`;
+      ctx.fillRect(x + 1, y + 1, CELL - 1, CELL - 1);
+      // the outline sits exactly on the grid lines around the square
+      ctx.strokeStyle = `rgba(226, 83, 43, ${amount * 0.22})`;
+      ctx.strokeRect(x + 0.5, y + 0.5, CELL, CELL);
+
+      const next = amount * 0.9;
+      if (next < 0.02) cells.delete(key);
+      else cells.set(key, next);
+    });
+
+    if (cells.size || ripples.length) schedule();
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  // Is the welcome screen still the thing being looked at?
+  const onWelcome = () => Boolean(intro) && window.scrollY < intro.offsetHeight * 0.8;
+
+  function forget() {
+    pointer.x = -9999;
+    pointer.y = -9999;
+    schedule();
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('scroll', schedule, { passive: true });
+
+  window.addEventListener('pointermove', (event) => {
+    if (event.target.closest?.('header')) {
+      forget();
+      return;
+    }
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+    if (!still && onWelcome()) {
+      light(Math.floor(pointer.x / CELL), Math.floor((pointer.y + window.scrollY) / CELL), 0.8);
+    }
+    schedule();
+  }, { passive: true });
+
+  document.documentElement.addEventListener('pointerleave', forget);
+  window.addEventListener('pointerup', (event) => { if (event.pointerType !== 'mouse') forget(); });
+
+  if (!still) {
+    window.addEventListener('pointerdown', (event) => {
+      if (!onWelcome() || event.target.closest?.('a, button, header')) return;
+      ripples.push({
+        column: Math.floor(event.clientX / CELL),
+        row: Math.floor((event.clientY + window.scrollY) / CELL),
+        start: performance.now(),
+      });
+      schedule();
+    });
+  }
+
+  resize();
+}
+
+// ===== Welcome intro interactions (homepage) =====
+function initIntro() {
+  const intro = document.querySelector('.intro');
+  if (!intro) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // Split text into one span per letter; words stay unbreakable and
+  // screen readers still get the original phrase.
+  function splitLetters(el) {
+    const text = el.textContent;
+    const visual = document.createElement('span');
+    visual.setAttribute('aria-hidden', 'true');
+    const letters = [];
+
+    text.split(' ').forEach((word, i) => {
+      if (i) visual.append(' ');
+      const wordEl = document.createElement('span');
+      wordEl.className = 'intro__word';
+      Array.from(word).forEach((char) => {
+        const letter = document.createElement('span');
+        letter.className = 'intro__letter';
+        letter.textContent = char;
+        letters.push(letter);
+        wordEl.append(letter);
+      });
+      visual.append(wordEl);
+    });
+
+    const readable = document.createElement('span');
+    readable.className = 'visually-hidden';
+    readable.textContent = text;
+    el.replaceChildren(readable, visual);
+    return letters;
+  }
+
+  // "The Last Letters": the letters scatter, then find their way back
+  const game = intro.querySelector('.intro__line em');
+  if (game) {
+    const letters = splitLetters(game);
+    let timer = null;
+    const spread = (max) => `${((Math.random() * 2 - 1) * max).toFixed(1)}`;
+
+    game.addEventListener('pointerenter', () => {
+      if (timer) return;
+      letters.forEach((letter) => {
+        letter.style.transform = `translate(${spread(14)}px, ${spread(22)}px) rotate(${spread(40)}deg)`;
+        letter.style.color = 'var(--color-accent)';
+      });
+      timer = setTimeout(() => {
+        letters.forEach((letter, i) => {
+          letter.style.transitionDelay = `${i * 35}ms`;
+          letter.style.transform = '';
+          letter.style.color = '';
+        });
+        timer = setTimeout(() => {
+          letters.forEach((letter) => { letter.style.transitionDelay = ''; });
+          timer = null;
+        }, letters.length * 35 + 400);
+      }, 450);
+    });
+  }
+
+  // "View projects" glides down to the list
+  const cta = intro.querySelector('.intro__cta');
+  if (cta) {
+    cta.addEventListener('click', (event) => {
+      event.preventDefault();
+      history.pushState(null, '', cta.hash);
+      document.querySelector(cta.hash).scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  // Everything below follows a mouse or trackpad
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+  const title = intro.querySelector('.intro__title');
+  const titleLetters = title ? splitLetters(title) : [];
+
+  let x = 0;
+  let y = 0;
+  let frame = null;
+  let inside = false;
+
+  function render() {
+    frame = null;
+    // Letters near the cursor lift and warm to the accent colour
+    titleLetters.forEach((letter) => {
+      const box = letter.parentElement.getBoundingClientRect();
+      const centerX = box.left + letter.offsetLeft - letter.parentElement.offsetLeft + letter.offsetWidth / 2;
+      const distance = Math.hypot(x - centerX, y - (box.top + box.height / 2));
+      const strength = inside ? Math.max(0, 1 - distance / 180) : 0;
+      letter.style.setProperty('--near', strength.toFixed(3));
+    });
+
+    // "View projects" leans towards the cursor when it gets close
+    if (cta) {
+      const box = cta.getBoundingClientRect();
+      const shiftX = parseFloat(cta.dataset.shiftX || '0');
+      const shiftY = parseFloat(cta.dataset.shiftY || '0');
+      const dx = x - (box.left - shiftX + box.width / 2);
+      const dy = y - (box.top - shiftY + box.height / 2);
+      const pull = inside && Math.hypot(dx, dy) < 160 ? 0.25 : 0;
+      cta.dataset.shiftX = String(dx * pull);
+      cta.dataset.shiftY = String(dy * pull);
+      cta.style.translate = `${dx * pull}px ${dy * pull}px`;
+    }
+  }
+
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(render);
+  }
+
+  intro.addEventListener('pointermove', (event) => {
+    x = event.clientX;
+    y = event.clientY;
+    inside = true;
+    schedule();
+  });
+
+  function reset() {
+    inside = false;
+    schedule();
+  }
+
+  intro.addEventListener('pointerleave', reset);
+  window.addEventListener('scroll', () => { if (inside) reset(); }, { passive: true });
+}
+
 // ===== Project filter tabs (homepage) =====
 function initProjectFilter() {
   const tabsContainer = document.getElementById('project-tabs');
@@ -260,6 +540,9 @@ function initBackToTop() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initNavToggle();
+  initProjectDropdown();
+  initIntro();
+  initGrid();
   initProjectFilter();
   initFooterYear();
   initPhotoStack();

@@ -23,7 +23,7 @@
   <meta name="twitter:image" content="https://cetinkaya.design/assets/og-image.png" />
 
   <link rel="icon" href="assets/logo.png" />
-  <link rel="stylesheet" href="styles.css?v=112" />
+  <link rel="stylesheet" href="styles.css?v=228" />
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -42,8 +42,17 @@
 
     <div class="site-header__nav-wrap">
       <nav class="nav-links" id="nav-links">
-        <div class="nav-link">
-          <a href="index.html">Projects</a>
+        <div class="nav-link is-expanded">
+          <a href="index.html#project-tabs">Projects</a>
+          <button class="nav-sub-toggle" type="button" aria-label="Project list" aria-expanded="true" aria-controls="nav-sub">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <ul class="nav-sub" id="nav-sub">
+            <li><a href="actins-ai.html" aria-current="page">ACTINS AI</a></li>
+            <li><a href="fundinghero.html">FundingHero</a></li>
+            <li><a href="musicai.html">Music AI</a></li>
+            <li><a href="silentauthority_bloodandbourbon.html">Silent Authority: Blood &amp; Bourbon</a></li>
+          </ul>
         </div>
         <div class="nav-link">
           <a href="gallery.html">Gallery</a>
@@ -57,12 +66,20 @@
             <svg class="nav-link__external" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
           </a>
         </div>
+        <div class="nav-link">
+          <a href="https://yula.games/" target="_blank" rel="noopener">
+            Yula Games
+            <svg class="nav-link__external" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+          </a>
+        </div>
       </nav>
     </div>
   </header>
 
   <div class="page">
     <main class="main main--project">
+      <a class="back-link" href="index.html#project-tabs"><span aria-hidden="true">&larr;</span> Back to projects</a>
+
       <h1 class="project-heading">ACTINS AI</h1>
 
       <div class="overview">
@@ -76,6 +93,10 @@
               Actins — AI-Powered Platform for E-commerce Automation<br />
               A tool that helps online sellers automate content creation, optimize products, and manage their stores more efficiently.
             </p>
+            <div class="project-card__tags">
+              <span class="project-card__tag">Web</span>
+              <span class="project-card__tag">E-Commerce</span>
+            </div>
           </div>
         </div>
 
@@ -216,7 +237,7 @@
         </div>
 
         <div class="design-approach__image design-approach__image--palette">
-          <img src="assets/projects/actins-ai-detail/brand-palette.png" alt="Brand color palette and typography" />
+          <img src="assets/projects/actins-ai-detail/brand-palette-dark.png" alt="Brand color palette and typography" />
         </div>
       </div>
 
@@ -248,6 +269,6 @@
   </button>
 
 
-  <script src="script.js?v=103"></script>
+  <script src="script.js?v=230"></script>
 </body>
 </html>

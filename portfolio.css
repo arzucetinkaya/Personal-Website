@@ -235,6 +235,17 @@ a {
   margin-top: 14px;
 }
 
+.pf-hero__bio a {
+  color: var(--pf-text);
+  text-underline-offset: 4px;
+  text-decoration-color: var(--pf-accent);
+  transition: color 0.18s ease;
+}
+
+.pf-hero__bio a:hover {
+  color: var(--pf-accent);
+}
+
 .pf-hero__meta {
   display: flex;
   flex-wrap: wrap;

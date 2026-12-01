@@ -23,7 +23,7 @@
   <meta name="twitter:description" content="Product design portfolio of Arzu C. Phillips — Product Designer &amp; Game UX/UI Designer." />
   <meta name="twitter:image" content="https://cetinkaya.design/assets/og-image.png" />
 
-  <link rel="stylesheet" href="styles.css?v=112" />
+  <link rel="stylesheet" href="styles.css?v=228" />
 </head>
 <body>
   <header class="site-header" id="site-header">
@@ -42,8 +42,17 @@
 
     <div class="site-header__nav-wrap">
       <nav class="nav-links" id="nav-links">
-        <div class="nav-link nav-link--active">
-          <a href="index.html" aria-current="page">Projects</a>
+        <div class="nav-link nav-link--active is-expanded">
+          <a href="index.html#project-tabs" aria-current="page">Projects</a>
+          <button class="nav-sub-toggle" type="button" aria-label="Project list" aria-expanded="true" aria-controls="nav-sub">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <ul class="nav-sub" id="nav-sub">
+            <li><a href="actins-ai.html">ACTINS AI</a></li>
+            <li><a href="fundinghero.html">FundingHero</a></li>
+            <li><a href="musicai.html">Music AI</a></li>
+            <li><a href="silentauthority_bloodandbourbon.html">Silent Authority: Blood &amp; Bourbon</a></li>
+          </ul>
         </div>
         <div class="nav-link">
           <a href="gallery.html">Gallery</a>
@@ -57,12 +66,24 @@
             <svg class="nav-link__external" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
           </a>
         </div>
+        <div class="nav-link">
+          <a href="https://yula.games/" target="_blank" rel="noopener">
+            Yula Games
+            <svg class="nav-link__external" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+          </a>
+        </div>
       </nav>
     </div>
   </header>
 
   <div class="page">
-    <main class="main">
+    <main class="main main--home">
+      <section class="intro">
+        <h1 class="intro__title">Hi, I&rsquo;m Arzu.</h1>
+        <p class="intro__line">Product Designer &amp; Game UX/UI Designer based in Solihull, UK.</p>
+        <p class="intro__line">Currently creating <em>The Last Letters</em> at <a href="https://yula.games/" target="_blank" rel="noopener">Yula Games</a>.</p>
+        <a class="intro__cta" href="#project-tabs">View projects <span aria-hidden="true">&darr;</span></a>
+      </section>
       <div class="tabs" id="project-tabs">
         <button class="tab is-active" type="button" data-filter="all">All</button>
         <button class="tab" type="button" data-filter="web">Web</button>
@@ -73,7 +94,7 @@
       <div class="project-covers" id="project-covers">
         <a class="project-card" data-category="web" href="actins-ai.html" aria-label="ACTINS AI project">
           <div class="project-card__preview">
-            <img class="project-card__screenshot" src="assets/projects/actins-ai/screen-1.png?v=58c" alt="ACTINS AI dashboard screenshot" />
+            <img class="project-card__screenshot" src="assets/projects/actins-ai/screen-1-cutout.png" alt="ACTINS AI dashboard screenshot" />
           </div>
           <div class="project-card__info">
             <p class="project-card__name">ACTINS AI</p>
@@ -86,7 +107,7 @@
         </a>
         <a class="project-card" data-category="web" href="fundinghero.html" aria-label="FundingHero project">
           <div class="project-card__preview">
-            <img class="project-card__screenshot" src="assets/projects/funding-hero/screen-1.png?v=56" alt="FundingHero app screenshot" />
+            <img class="project-card__screenshot" src="assets/projects/funding-hero/screen-1-cutout.png" alt="FundingHero app screenshot" />
           </div>
           <div class="project-card__info">
             <p class="project-card__name">FundingHero</p>
@@ -99,7 +120,7 @@
         </a>
         <a class="project-card" data-category="mobile" href="musicai.html" aria-label="Music AI project">
           <div class="project-card__preview">
-            <img class="project-card__screenshot" src="assets/projects/music-ai/screen-1.png?v=58b" alt="Music AI app screenshot" />
+            <img class="project-card__screenshot" src="assets/projects/music-ai/screen-1-cutout.png" alt="Music AI app screenshot" />
           </div>
           <div class="project-card__info">
             <p class="project-card__name">Music AI</p>
@@ -112,7 +133,7 @@
         </a>
         <a class="project-card" data-category="game" href="silentauthority_bloodandbourbon.html" aria-label="Silent Authority: Blood and Bourbon project">
           <div class="project-card__preview">
-            <img class="project-card__screenshot" src="assets/projects/silent-authority/screen-1.png?v=56" alt="Silent Authority: Blood &amp; Bourbon game screenshot" />
+            <img class="project-card__screenshot" src="assets/projects/silent-authority/screen-1-cutout.png" alt="Silent Authority: Blood &amp; Bourbon game screenshot" />
           </div>
           <div class="project-card__info">
             <p class="project-card__name">Silent Authority: Blood &amp; Bourbon</p>
@@ -153,6 +174,6 @@
   </button>
 
 
-  <script src="script.js?v=103"></script>
+  <script src="script.js?v=230"></script>
 </body>
 </html>
